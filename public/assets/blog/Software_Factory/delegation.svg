@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="832" viewBox="0 0 640 416" role="img" aria-labelledby="title desc">
+  <title id="title">Two small coding tasks, three ways of assigning them</title>
+  <desc id="desc">The initial setup took 40 parent tool calls and 164.9 seconds. Delegating both jobs took 31 parent calls and 294.3 seconds. Keeping both jobs with the parent in the revised setup took 31 parent calls and 138 seconds.</desc>
+  <rect width="640" height="416" rx="12" fill="#f6f2e7"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#153537">
+    <g font-size="20" font-weight="bold"><text x="24" y="43">Parent tool calls</text><text x="24" y="235">Time to finish both jobs</text></g>
+    <path d="M24 201H616" stroke="#c3c7b9"/>
+    <g font-size="18">
+      <text x="24" y="86">Original</text><text x="24" y="128">Delegate both</text><text x="24" y="170">Keep both</text>
+      <text x="24" y="278">Original</text><text x="24" y="320">Delegate both</text><text x="24" y="362">Keep both</text>
+    </g>
+    <g fill="#66817f"><rect x="164" y="67" width="360" height="23"/><rect x="164" y="259" width="197.88" height="23"/></g>
+    <g fill="#c5572d"><rect x="164" y="109" width="279" height="23"/><rect x="164" y="301" width="353.16" height="23"/></g>
+    <g fill="#147364"><rect x="164" y="151" width="279" height="23"/><rect x="164" y="343" width="165.6" height="23"/></g>
+    <g font-size="18" font-weight="bold">
+      <text x="535" y="86">40</text><text x="454" y="128">31</text><text x="454" y="170">31</text>
+      <text x="373" y="278">164.9 s</text><text x="528" y="320">294.3 s</text><text x="341" y="362">138 s</text>
+    </g>
+    <text x="24" y="399" font-size="15">17 Dec 2026  /  One run per task per setup. Times summed, not averaged.</text>
+  </g>
+</svg>
