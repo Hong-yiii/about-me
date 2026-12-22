@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="630" viewBox="0 0 1300 630" role="img" aria-labelledby="title desc">
+  <title id="title">One Pi session managing five code writers</title>
+  <desc id="desc">Proposed workflow. OpenClaw passes a request to a Pi orchestrator in T3. Five Kimi writers work in separate Git worktrees. Pi checks the combined patches and Codex tries the result on the Mac.</desc>
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.65" fill="#426461"/></pattern>
+    <g id="worker"><rect width="250" height="70" rx="12" fill="#183f41" stroke="#86bbab" stroke-width="3"/><path d="M32 25l-11 10 11 10m20-20 11 10-11 10M46 19l-8 32" fill="none" stroke="#a4dfc8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></g>
+    <g id="arrow"><path d="M-13-10L0 0l-13 10" fill="none" stroke="#f6a960" stroke-linejoin="round" stroke-width="5"/></g>
+  </defs>
+  <rect width="1300" height="630" fill="#133338"/><rect width="1300" height="630" fill="url(#grid)"/>
+  <g stroke="#92cbb2" stroke-width="4" fill="none">
+    <path d="M560 322H676M676 110H650q-22 0-22 22v380q0 22 22 22h26M628 216h48m-48 212h48"/>
+    <path stroke="#f6a960" stroke-dasharray="10 9" d="M243 322h88"/>
+    <path stroke="#f6a960" d="M926 110h19q22 0 22 22v380q0 22-22 22h-19M926 216h83M926 322h41M926 428h41M1134 308v51"/>
+  </g>
+  <use href="#arrow" x="330" y="322"/><use href="#arrow" x="1009" y="216"/><use href="#arrow" transform="translate(1134 359) rotate(90)"/>
+  <g font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="bold" fill="#fff5db">
+    <g font-size="21" letter-spacing="3" fill="#a4dfc8"><text x="801" y="44">KIMI WORKERS</text><text x="1133" y="44">CHECKS</text></g>
+    <rect x="37" y="271" width="206" height="102" rx="23" fill="#0d272c" stroke="#f6a960" stroke-width="3"/><path d="M68 371l-5 27 38-26" fill="#0d272c" stroke="#f6a960" stroke-width="3" stroke-linejoin="round"/>
+    <text x="140" y="332" font-size="32">OpenClaw</text>
+    <g fill="#f8b370" font-size="21"><text x="139" y="239">Proposed link</text></g>
+    <rect x="332" y="227" width="228" height="190" rx="21" fill="#b0e1c7"/>
+    <g fill="#133338"><text x="446" y="270" font-size="23" letter-spacing="2">T3 CODE</text><text x="446" y="341" font-size="68">Pi</text><text x="446" y="389" font-size="27">Orchestrator</text></g>
+    <g transform="translate(676 75)" font-size="29" text-anchor="start">
+      <use href="#worker"/><text x="81" y="45">Writer 1</text>
+      <use href="#worker" y="106"/><text x="81" y="151">Writer 2</text>
+      <use href="#worker" y="212"/><text x="81" y="257">Writer 3</text>
+      <use href="#worker" y="318"/><text x="81" y="363">Writer 4</text>
+      <use href="#worker" y="424"/><text x="81" y="469">Writer 5</text>
+      <text x="125" y="536" text-anchor="middle" font-size="22" font-weight="normal" fill="#a4dfc8">One worktree each</text>
+    </g>
+    <g transform="translate(1014 124)">
+      <rect width="241" height="184" rx="18" fill="#0e282d" stroke="#f6a960" stroke-width="3"/>
+      <g fill="none" stroke="#f6a960" stroke-width="5"><circle cx="120" cy="56" r="32"/><path d="M104 56l11 11 22-23" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text x="120" y="129" font-size="30">Pi on Linux</text><text x="120" y="160" font-weight="normal" font-size="21">Test patches together</text>
+    </g>
+    <g transform="translate(1014 364)">
+      <rect width="241" height="184" rx="18" fill="#0e282d" stroke="#f6a960" stroke-width="3"/>
+      <g stroke="#f6a960" fill="none" stroke-width="4"><rect x="80" y="24" width="81" height="57" rx="6"/><path d="M81 40h78M89 32h5m4 0h5"/><path d="M118 52l10 40 8-13 14 1z" fill="#f6a960" stroke="#0e282d" stroke-width="2"/></g>
+      <text x="120" y="129" font-size="29">Codex on Mac</text><text x="120" y="160" font-weight="normal" font-size="21">Computer use</text>
+    </g>
+  </g>
+</svg>
