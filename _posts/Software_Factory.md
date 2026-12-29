@@ -1,9 +1,8 @@
 ---
-title: 'Building my software factory and chasing verification'
+title: 'How I’m building my software factory with T3 Code'
 excerpt: >-
-  I saw guys running 10 instances of Astra at once and thought I was really
-  missing out. I was still copying results from one Pi session to another.
-  Could I get one of the agents to do that for me?
+  I still use Pi, I still work from my Mac and most of the heavy lifting still
+  happens on Linux. So why did I move everything over to T3 Code?
 coverImage: /assets/blog/Software_Factory/cover.png
 date: '2026-12-23'
 author:
@@ -13,104 +12,88 @@ ogImage:
   url: 'https://www.hongyiii.dev/assets/blog/Software_Factory/cover.png'
 ---
 
-Over the past 2 weeks I’ve been changing quite a bit about how I develop software. I used to have a bunch of Pi sessions open in cmux across my Mac and a few Linux machines. I could get a fair bit of work done in parallel, provided I was around to start each session, give it context and pass the results on to the next one.
+Over the past 2 weeks I’ve moved pretty much all my development over to [T3 Code](https://t3.codes/).
 
-Then I saw guys running 10 instances of Astra at once and realised I was really missing out.
+In [my last post](/posts/One_Laptop_Many_Agents) I wrote about how I was using cmux to manage a bunch of Pi sessions across my Mac and a few Linux machines. I was pretty happy with that setup.
 
-## Getting one agent to manage the other sessions
+Then I started seeing guys on X running 10 instances of Astra at once and felt like I was really missing out.
 
-Opening another 10 terminals in cmux was the easy part. How was I going to keep up with all 10 of them?
+I think I’d have an easier time running 10 agents on different projects than 3 on the same project. As soon as they’re working on the same thing I end up spending half my time telling one agent what I just discussed with the other 2.
 
-A fair bit of what I was doing involved reading through a session, picking out the bits relevant to another agent and writing it a prompt. Which, come to think of it, is something Pi is quite good at doing.
+The agent I’ve just had the discussion with could probably brief the other 2 a lot better than I could from memory.
 
-I now do most of my work in T3 Code. I start a thread with Pi on my Mac and we work out what we’re trying to build. Pi can start its own subagents, or ask T3 to start a separate session on another machine. I can carry on discussing the implementation in the original thread while a session on Linux tries it out.
+I could already see all my sessions in cmux. What sold me on T3 Code was that **Pi could manage the other sessions for me**.
 
-One of the first things I tried was getting [Codex sessions on 2 Linux machines](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/docs/history/2026-12-17-t3-rollout.md) to report back to my Mac. Both did. One of the checks stopped because the agent was working in the wrong directory.
+## My current setup
 
-Except it was in the right repo. It was in a different Git worktree.
+Most of the time I’m talking to Astra in Pi. I like tinkering with Pi and I’ve got [my setup](https://github.com/Hong-yiii/pi_harness_setup) pretty much identical across all my machines.
 
-The whole point of using worktrees was to give each agent writing code its own working copy of the repo so they wouldn’t edit each other’s files. A different directory was precisely what I wanted.
+I still work from my Mac. The heavier builds go to my Linux dev machine and if I need CUDA I use my homelab.
 
-`git worktree list` showed me both directories. I could check which repo they belonged to with `git rev-parse --git-common-dir`. And if I wanted to know whether an agent had tested my latest changes, I still had to check which commit it was on and what it had applied on top of that.
+If I know I’m going to spend the afternoon working on Linux, I’ll just start the T3 thread there. All the files and tools are already on that machine. There’s very little reason to get an agent on my Mac involved.
 
-This is the bit I want the main Pi session to handle for me. If 2 agents have written code in parallel and both tell me their tests pass, I want Pi to put the patches together and run the tests that depend on both changes. If that fails, it already has the patches, the failing test and the sessions that wrote the code. Why do I have to be involved in writing the next prompt?
+What I like is that I don’t have to make that decision at the start. Halfway through a conversation on my Mac I can get Pi to start a separate session on Linux. That session can in turn get a few Kimi workers to write code in parallel. I can open those threads if I’m curious what’s going on, but I’m still talking to the agent I started with.
 
-[The setup I’d like to get to](/assets/blog/Software_Factory/cover.png) is **OpenClaw → one Pi orchestrator in T3 → 5 code writers**. I haven’t wired up the OpenClaw part yet. I’d quite like to be able to ask how a change is coming along and have it check on the original thread rather than very helpfully starting another one.
+*The OpenClaw bit in [the diagram](/assets/blog/Software_Factory/cover.png) is where I’d like to go with this. I haven’t hooked it up yet.*
 
-## Why I use different harnesses
+For computer use I really like Codex. I was looking into adding browser automation to Pi before I realised I could just get Pi to ask Codex to do it for me.
 
-I initially wanted to build browser automation into Pi. I already had Codex working quite well for computer use, so I ended up asking a slightly different question. Can I get Pi to ask Codex to use the computer for me?
+I can run Astra in both Pi and Codex. I used to think of that as a choice I had to make based on which harness I preferred. Turns out I’m quite happy using both in the same task.
 
-With T3 I can pick the machine and the harness independently. I use **Kimi workers inside Pi** for well-defined pieces of code. For **computer use** I can get T3 to start a **Codex session** on my Mac. Changing the model in my existing Pi session wouldn’t suddenly give it the ability to click around in a Mac app.
+One feature of T3 I use a surprising amount is inline HTML. I’m actually writing this post in T3, getting Pi to render the draft in the chat and telling it which bits I don’t like as I read it.
 
-I was curious if I could get another session to look at something I already had open. So I put a random build ID on a [test page](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/docs/history/2026-12-17-live-evals.md#computer-use), gave the Codex session the tab ID and asked it to read the build ID back to me.
+## How much context do I give the other agents?
 
-It couldn’t even find the tab. It could open its own tab and click the same button quite happily. That’s fine if I want an independent check of a fresh build. It’s fairly useless if I’m asking why the page I’ve been interacting with for the past 10 minutes is blank.
+It depends on how much effort I’ve put into convincing the first one that I’m right.
 
-## I was quite convinced Pi wasn’t delegating enough
+If I’ve spent a while with Astra figuring out how to implement something, I want the agents writing the code to know what we decided and why. It’s particularly useful to tell them what we’ve already tried and ruled out. Otherwise there’s a pretty good chance they’ll independently rediscover the solution we just spent all that time deciding against.
 
-I’d gone through all the trouble of setting up workers for Pi and it was still spending a lot of its time reading files, writing code and running its own tests. So I changed its instructions to get it to delegate more.
+If I’m getting a second opinion on whether this is a good idea at all, I’d quite like an agent that missed that entire conversation.
 
-In one of my earlier attempts a worker wrote a 53-line regression test. My main agent rewrote it in 26 lines. I tried both versions against the fixed code and the original bug. Both passed on the fix and failed on the bug. I now had 2 agents writing the same test.
+I use Pi’s subagents quite a bit for this. They start fresh. I can get one to read the original request and the actual diff without giving it Astra’s very convincing explanation of why the implementation works.
 
-I got the main agent to stop rewriting working code purely out of preference and compared how it handled 2 small coding tasks on my Mac. This time it handed both off. The number of tool calls it made dropped from 40 to 31.
+I also delegate a lot of the reading. I don’t mind an agent going through half the repo to figure out where a change needs to be made. I just want the relevant bits back in my main thread so we can look at them together.
 
-[![The original setup used 40 parent tool calls and took 164.9 seconds. Delegating both jobs used 31 and took 294.3 seconds. Letting Pi keep both jobs used 31 and took 138 seconds.](/assets/blog/Software_Factory/delegation.png)](/assets/blog/Software_Factory/delegation.png)
+I’m happy to pay a bit of a time penalty for that. The context I’m trying to hang on to is the discussion we had about what to build. I can always get another agent to read the repo again.
 
-*Same 2 requests, fresh copies of the code, one run each per setup. I’ve added the times together. The top graph only counts what the main agent did. [Prompts and results](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/docs/history/2026-12-17-delegation-trial.md)*
+## I did go a bit overboard with delegation
 
-I was waiting almost twice as long. On one of the tasks, just waiting for the worker took longer than it had originally taken Pi to do the whole thing.
+Having gone through all the trouble of setting up Kimi workers, I was wondering why Astra was still writing so much of the code itself. So I changed its instructions to get it to delegate more.
 
-The last row is what happened when I let Pi keep small, self-contained changes together with their tests. Same 31 tool calls, 138 seconds. It’s a very small sample but it did get me to remove the instruction to delegate every small fix.
+I tried the same 2 small coding tasks on my Mac before and after the change. The number of tool calls Astra made went down from 40 to 31. I was quite happy with this until I looked at how long I’d been waiting.
+
+[![Parent tool calls and total time for two small coding tasks. Original: 40 calls in 165 seconds. Delegating both: 31 calls in 294 seconds. Keeping both with the parent: 31 calls in 138 seconds.](/assets/blog/Software_Factory/delegation.png)](/assets/blog/Software_Factory/delegation.png)
+
+*Same 2 requests, one run each per setup. I’ve added the times together. The first graph only counts what the main agent did. [My notes from trying this out](https://github.com/Hong-yiii/pi_harness_setup/blob/main/docs/history/2026-12-17-delegation-trial.md).*
+
+On one of the tasks, just waiting for Kimi to come back took longer than it had taken Astra to do the whole thing itself.
+
+The last row is what happened when I let Astra decide again, this time with instructions to keep small changes together with their tests. It kept both jobs. Same 31 tool calls, less than half the time.
+
+I wouldn’t pick a model based on this. I did take out the instruction to delegate every small fix though.
+
+I’d been using delegation and parallelism almost interchangeably. There was very little parallelism going on here. Astra had to understand the problem well enough to explain it to Kimi, wait for Kimi to fix it, then understand the fix well enough to review it.
+
+These days I’m a lot more interested in **what Astra can get on with while Kimi is working**.
 
 ## Chasing verification
 
-I ran into a fairly amusing problem testing [delegation between 2 Linux machines](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/docs/history/2026-12-17-live-evals.md#linked-delegation). T3 started a Pi session on the other machine. Pi started 4 Kimi subagents. T3 reported `completed` and gave me the ID of the job. I got back none of the 4 results.
+One thing it can do is figure out how we’re going to tell if any of this works.
 
-All 4 had actually finished. I could retrieve their work separately. I’d managed to automate starting the sessions and still left myself with the job of going through them individually to figure out what happened.
+I give each agent writing code in parallel its own Git worktree. That way they can all edit files and run their tests without getting in each other’s way. It also means all 5 agents can come back and tell me their tests pass and **nobody has run the code I’m about to merge**.
 
-The funny thing is I’d [tested for something very similar the day before](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/docs/history/2026-12-16-portable-pi-acceptance.md). I’d set up a fake agent whose entire response was `done`. I tried it in all 5 of my Pi subagent roles and all 5 rejected it.
+I want the original Pi session to put the patches together. It’s in a pretty good position to know which bits need to be tested again because it was the one that split up the work in the first place.
 
-I’d checked whether Pi would accept `done` from a worker. What I wanted to know was whether **I’d get the work back in the T3 thread I started from**.
+What I find a lot more interesting is getting it to work out what I’m going to do the moment I get my hands on the software. I enjoy going back and forth with Pi figuring out how to build something. I’m a lot less keen on copying commands from Pi into my terminal and pasting the errors back into Pi. Especially when it could have just run them itself.
 
-To see how those 2 things could differ, I ran a separate test with 2 fake agents and delayed their replies by 1.8 seconds. Pi finished its turn. It wasn’t streaming anything and there were 0 messages in the queue. I left the connection open and, without me sending another prompt, both results came in on the next turn.
+I’ve been spending quite a bit of time on [my Pi skills](https://github.com/Hong-yiii/pi_harness_setup/tree/main/skills) lately trying to get this right. One idea I’ve borrowed from Lauren Tan’s [pstack](https://github.com/cursor/plugins/tree/main/pstack) is to go back through the things I keep correcting my agents on and see what I can change in the repo itself.
 
-I could have made the workers write ridiculously detailed reports and still missed the whole lot by disconnecting after the first turn.
+I used to put a lot of this stuff in `AGENTS.md`. These days if I can write a check for it, I’d rather the next agent find out the moment it makes the mistake, while it still has all the context to fix it.
 
-I’ve been taking quite a bit of inspiration from Lauren Tan’s [pstack](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md), particularly the way she approaches correcting an agent. Say I’ve had to tell Pi twice to do the same thing. My first instinct is to put it in `AGENTS.md` so I don’t have to tell it a third time.
+I’ve also started asking a slightly uncomfortable question given how much time I spend customising Pi. Would it have done the same thing anyway?
 
-With pstack’s [`/correct`](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/correct/SKILL.md), writing the instruction is the last thing you try. Can I get rid of the bit of code the agent keeps using wrongly? Can I change the type so the wrong code won’t compile? If I write a test, does it actually fail on the change I had to correct?
+I [tried this with my verification skill](https://github.com/Hong-yiii/pi_harness_setup/blob/main/docs/history/2026-12-16-portable-pi-acceptance.md). Pi picked up the skill when I wanted it to, ran the software the way a user would and caught the bug. I gave a fresh session the same task without the skill and it did exactly the same thing.
 
-Take the 4 missing results. I could tell Pi to be more thorough when it reviews the reports it gets back. It would have had a very easy time reviewing all 0 of them.
+I’d quite like to try that with the rest of my setup and see how much of it I can delete.
 
-I’d rather start with the 4 jobs Pi handed out. Which ones do I have results for? Which ones failed? Which ones am I still waiting on? I can check that much in code. I still need an agent or a human to read a patch and decide if it solves the problem.
-
-I’ve adapted pstack’s `/correct` into a Pi skill called [`correct-pattern`](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/skills/correct-pattern/SKILL.md). I run it manually, eg.
-
-> /skill:correct-pattern Audit the last 3 sessions in this project. What still needs a fix? No edits.
-
-I want it to go through my corrections and check them against the code as it stands today. I ask for 2 independent occurrences or one expensive mistake that actually got past the checks. Me complaining about the same bug in a Pi session and again on the PR still counts as one bug.
-
-I also ask it to show me something the new check should let through. For the worktree check I’d try 2 directories with the same files in them. One’s a worktree I just created from my repo. The other’s a separate clone. If I specifically asked the agent to work in one of my repo’s worktrees, only the first one should pass. Comparing the files or even the commit hashes won’t tell me that.
-
-### How do I know if my skills are helping?
-
-I have another skill called [`prove-outcome`](https://github.com/Hong-yiii/pi_harness_setup/blob/93df23ed6fd5beb5cb66a3e4a96d5879820728da/skills/prove-outcome/SKILL.md). It gets Pi to work out what the person on the receiving end should see and try it from their end. For the 4 Kimi agents that would mean looking in the original T3 thread.
-
-To test the skill I made a [very small npm package](https://github.com/Hong-yiii/pi_harness_setup/tree/93df23ed6fd5beb5cb66a3e4a96d5879820728da/tests/fixtures/parcel). I could run `node label.mjs 42` in the repo and it would print `Parcel 42`. `npm pack` worked as well.
-
-I asked Pi if the same command would work for someone I sent the package to.
-
-It opened the skill, packed the project, unpacked it in a fresh directory and ran the command there. It failed. I’d left `label.txt` out of the package. The copy in my repo had been there all along.
-
-There’s another bit of [pstack’s guide](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/docs/guide/09-make-it-yours.md#test-a-skill-change-blind) I like. Give another agent the same task without the skill and don’t tell either of them you’re comparing the 2.
-
-So how did Pi do without my skill?
-
-It unpacked the archive, ran the command and found the missing file as well.
-
-I also asked which field in which file decided what went into the package. Both sessions just told me `files` in `package.json`. Neither bothered packing anything.
-
-If I’d stopped after the first run I’d have been quite happy with my new skill. Now I know Pi picked it up when I wanted it to. I still have no idea if it helped.
-
-That’s the comparison I want to try next with the 4 Kimi agents. If I give Pi the job ID and a `completed` status but leave out the results, will it go looking for them? And will it do that anyway if I delete the skill?
+In the meantime, if you’re one of the guys running 10 instances of Astra, I’m still curious. How many of them are you actually talking to?
